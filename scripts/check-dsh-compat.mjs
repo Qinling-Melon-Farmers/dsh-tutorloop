@@ -1,0 +1,69 @@
+// A real official SDK AgentLoop and Python bridge, with a deterministic model
+// adapter. No account, external inference or user's learning database is used.
+import assert from 'node:assert/strict'
+import { createRequire } from 'node:module'
+import { pathToFileURL } from 'node:url'
+import { mkdtemp, rm, writeFile, readFile } from 'node:fs/promises'
+import { join, resolve } from 'node:path'
+import { tmpdir } from 'node:os'
+import * as plugin from '../src/index.js'
+
+if (!process.argv[2]) throw new Error('usage: node scripts/check-dsh-compat.mjs <official-sdk-install-directory>')
+const sdk = createRequire(join(resolve(process.argv[2]), 'package.json'))
+const load = name => import(pathToFileURL(sdk.resolve(name)).href)
+const { Context } = await load('@deepseek-ai/cordis')
+const { SessionStore, SessionId } = await load('@deepseek-ai/dsh-session')
+const { SessionProjectionRegistry } = await load('@deepseek-ai/dsh-session-projection')
+const { AgentRegistry } = await load('@deepseek-ai/dsh-agent')
+const { AgentLoop } = await load('@deepseek-ai/dsh-agent-loop')
+const { LlmAdapter, LlmRuntime, ToolCallId, createUserMessage } = await load('@deepseek-ai/dsh-llm')
+const { SystemPrompt } = await load('@deepseek-ai/dsh-system-prompt')
+const { ToolRuntime } = await load('@deepseek-ai/dsh-tools')
+const version = JSON.parse(await readFile(sdk.resolve('@deepseek-ai/dsh-llm/package.json'), 'utf8')).version
+const workspace = await mkdtemp(join(tmpdir(), 'tutor-sdk-'))
+const root = new Context()
+let requests = 0
+try {
+  await writeFile(join(workspace, 'source.txt'), 'Synthetic material: verify evidence before making a claim. '.repeat(30))
+  new SessionProjectionRegistry(root)
+  new SessionStore(root)
+  await root.plugin(AgentRegistry)
+  new LlmRuntime(root)
+  await root.plugin(SystemPrompt, { includeHarnessIdentity: false })
+  await root.plugin(ToolRuntime)
+  if ('setExecutor' in root.tools) await root.plugin(await load('@deepseek-ai/dsh-tool-executor-native'))
+  else if ('setRoot' in root.tools) await root.plugin(await load('@deepseek-ai/dsh-tool-registry-native'))
+  class Adapter extends LlmAdapter {
+    async *stream() {
+      assert.ok(requests < 3, 'no unbounded tool loop')
+      const block = requests++ === 0
+        ? { type: 'tool-call', id: ToolCallId('import'), name: 'tutor_import_file', arguments: JSON.stringify({ path: 'source.txt' }) }
+        : { type: 'text', text: 'Imported source is available for learning.' }
+      yield { type: 'block-start', index: 0, blockType: block.type }
+      yield { type: 'block-end', index: 0, block }
+      yield { type: 'finish', reason: { kind: requests === 1 ? 'tool-calls' : 'stop' } }
+    }
+  }
+  root.llm.registerAdapter(['fixture'], new Adapter())
+  await root.plugin(AgentLoop, { agents: [], maxParallelToolCalls: 1 })
+  await root.plugin(plugin, {
+    workspacePath: workspace,
+    dbPath: join(workspace, 'learning.sqlite3'),
+    trustStore: join(workspace, 'trust.json'),
+    pythonPath: process.env.TUTORLOOP_TEST_PYTHON || 'python',
+  })
+  const agent = await root.agentLoop.create(SessionId('tutor-compat'), { provider: 'fixture', model: 'fixture' }, { cwd: workspace })
+  agent.followup(createUserMessage({ source: { kind: 'user' }, content: [{ type: 'text', text: 'Import the synthetic source.' }] }))
+  await agent.whenIdle()
+  const events = agent.session.snapshotEvents()
+  assert.equal(requests, 2, JSON.stringify(events.filter(e => e.type === 'turn/end')))
+  const result = events.find(e => e.type === 'tool/result')
+  assert.ok(result, 'tool ran through the official registry')
+  assert.ok(!result.data.message.isError, JSON.stringify(result.data.message))
+  assert.match(JSON.stringify(result.data.message), /added_chunks/)
+  assert.equal(events.find(e => e.type === 'turn/end').data.reason.kind, 'completed')
+  console.log(`DSH ${version}: official AgentLoop -> TutorLoop tool -> Python import -> completed turn passed.`)
+} finally {
+  await root.fiber.dispose()
+  await rm(workspace, { recursive: true, force: true })
+}

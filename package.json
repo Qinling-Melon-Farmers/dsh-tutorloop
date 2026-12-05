@@ -1,6 +1,6 @@
 {
   "name": "dsh-tutorloop",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "description": "Evidence-grounded learning for DeepSeek Harness: guided practice, feedback and spaced review with a local learning record.",
   "type": "module",
   "engines": {
@@ -46,7 +46,7 @@
   },
   "dsh": {
     "engines": {
-      "dsh": ">=0.2.1-rc.2 <0.3.0-0 || >=0.2.2-rc.1 <0.2.2"
+      "dsh": ">=0.2.1-rc.2 <0.3.0-0 || >=0.2.2-rc.1 <0.2.2 || 0.2.3-alpha.3"
     },
     "bundle": {
       "patch": "./cordis.patch.yml"

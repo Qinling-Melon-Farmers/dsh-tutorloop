@@ -4,6 +4,21 @@
 
 This file records user-facing changes checked against git tags and history, with npm publication status checked against the [public registry](https://registry.npmjs.org/dsh-tutorloop). Dates use Asia/Shanghai (UTC+8). See [Releases](https://github.com/Qinling-Melon-Farmers/dsh-tutorloop/releases) for the full history.
 
+
+## [0.5.1] - 2026-12-05
+
+### 中文
+
+- 验证 DSH `0.2.2-rc.5`，新增 `0.2.3-alpha.3` 兼容声明与官方 SDK 自动化门禁。alpha 宿主需满足 Node `^24.22.3 || >=26.13.1`；插件不会自动升级宿主。
+- PDF 和其他资料的正文、来源元数据与导入清单使用同一 SQLite 事务；锁内重读清单并再次按文件摘要去重。多个导入进程不会相互覆盖清单，保存清单失败会一起回滚正文，重试可正常完成。
+- 新增真实跨进程导入、失败回滚测试，以及官方 AgentLoop → 原生工具注册表 → Python 导入的稳定/alpha 双版本验证。继续保留 100 MiB、PDF 页数和 DOCX 解压限制；不改写已有学习记录。
+
+### English
+
+- Verify DSH `0.2.2-rc.5` and explicitly support `0.2.3-alpha.3`, with official SDK CI gates. The alpha host requires Node `^24.22.3 || >=26.13.1`; the plugin does not upgrade the host automatically.
+- Commit PDF and other material chunks, source metadata and import manifests in one SQLite transaction. Reread and deduplicate by file digest under the write lock. Concurrent import processes preserve each other's manifests; a manifest failure rolls back chunks so retries can finish cleanly.
+- Add real multi-process import/rollback tests and stable/alpha checks through the official AgentLoop, native tool registry and Python backend. Keep the 100 MiB, PDF page and DOCX expansion limits, without rewriting existing learning records.
+
 ## 0.5.0（2026-11-13）
 
 ### 中文

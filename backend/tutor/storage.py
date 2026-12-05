@@ -71,24 +71,48 @@ def set_value(key, value, con=None):
         set_value(key, value, connection)
 
 
-def get_value(key, default=None):
-    with connect() as con:
-        row = con.execute('SELECT value FROM settings WHERE key=?', (key,)).fetchone()
+def get_value(key, default=None, con=None):
+    if con is None:
+        with connect() as connection:
+            return get_value(key, default, connection)
+    row = con.execute('SELECT value FROM settings WHERE key=?', (key,)).fetchone()
     return json.loads(row[0]) if row else default
 
 
-def add_chunks(chunks):
+def add_chunks(chunks, con=None):
+    if con is None:
+        with connect() as connection:
+            return add_chunks(chunks, connection)
     count = 0
-    with connect() as con:
-        for chunk in chunks:
-            item = {k: str(chunk.get(k) or '') for k in ('id', 'title', 'locator', 'url', 'kind', 'text')}
-            if not item['id'] or not item['text'].strip():
-                continue
-            cur = con.execute('INSERT OR IGNORE INTO chunks (id,title,locator,url,kind,text) VALUES (:id,:title,:locator,:url,:kind,:text)', item)
-            count += cur.rowcount
-            metadata = {k: v for k, v in chunk.items() if k not in item}
-            con.execute('INSERT OR REPLACE INTO chunk_metadata VALUES (?,?)', (item['id'], dumps(metadata)))
+    for chunk in chunks:
+        item = {k: str(chunk.get(k) or '') for k in ('id', 'title', 'locator', 'url', 'kind', 'text')}
+        if not item['id'] or not item['text'].strip():
+            continue
+        cur = con.execute('INSERT OR IGNORE INTO chunks (id,title,locator,url,kind,text) VALUES (:id,:title,:locator,:url,:kind,:text)', item)
+        count += cur.rowcount
+        metadata = {k: v for k, v in chunk.items() if k not in item}
+        con.execute('INSERT OR REPLACE INTO chunk_metadata VALUES (?,?)', (item['id'], dumps(metadata)))
     return count
+
+
+def import_document(manifest_key, digest, document, chunks, default=None):
+    """Commit chunks and provenance together, rechecking dedup under the lock.
+
+    Parsing belongs outside this transaction. BEGIN IMMEDIATE serializes the
+    read/merge/write across independent bridge processes and rolls everything
+    back if metadata or the manifest cannot be saved.
+    """
+    with connect() as con:
+        con.execute('BEGIN IMMEDIATE')
+        manifest = get_value(manifest_key, default or {'documents': {}}, con)
+        if not isinstance(manifest, dict) or not isinstance(manifest.get('documents'), dict):
+            raise ValueError('Invalid material manifest; existing data was preserved.')
+        if digest in manifest['documents']:
+            return 0, False
+        count = add_chunks(chunks, con)
+        manifest['documents'][digest] = document
+        set_value(manifest_key, manifest, con)
+        return count, True
 
 
 def get_chunks(limit=None):

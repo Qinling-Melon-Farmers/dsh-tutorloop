@@ -1,5 +1,7 @@
 # dsh-tutorloop
 
+**0.5.1（2026-12-05）**：支持 DSH `0.2.2-rc.5` / `0.2.3-alpha.3`，资料导入增加跨进程去重和正文/清单原子提交。alpha.3 需 Node `^24.22.3 || >=26.13.1`；安装方式见下方。
+
 [![npm version](https://img.shields.io/npm/v/dsh-tutorloop.svg)](https://www.npmjs.com/package/dsh-tutorloop)
 [![npm downloads](https://img.shields.io/npm/dm/dsh-tutorloop.svg)](https://www.npmjs.com/package/dsh-tutorloop)
 [![license](https://img.shields.io/npm/l/dsh-tutorloop.svg)](./LICENSE)
@@ -14,7 +16,7 @@
 
 ## 安装
 
-支持 DSH `0.2.1-rc.2` 与 `0.2.2-rc.1～rc.3`；新版宿主请满足其自身 Node 要求（DSH rc3 为 `24.9+`）。插件需要 Python `3.11+`。通过正式 npm 包安装，当前版本见页首 npm 徽章。
+支持 DSH `0.2.1-rc.2` 与 `0.2.2-rc.1～rc.5`；新版宿主请满足其自身 Node 要求（DSH rc3 为 `24.9+`）。插件需要 Python `3.11+`。通过正式 npm 包安装，当前版本见页首 npm 徽章。
 
 ```bash
 dsh plugin --profile web add dsh-tutorloop

@@ -179,15 +179,16 @@ def _import_files(paths):
                                  needs_visual_review=True, image_count=page['image_count'], original_path=document['path'],
                                  search_text=unicodedata.normalize('NFKC', chunk['text']))
                 chunks.extend(rows)
-            count = db.add_chunks(chunks)
             entry = _entry(document)
             entry.update(chunk_count=len(chunks), imported_at=datetime.now(timezone.utc).isoformat())
-            manifest['documents'][digest] = entry
-            # Chunk IDs are deterministic, so interrupted imports are retry-safe.
-            db.set_value(MANIFEST_KEY, manifest)
+            count, committed = db.import_document(MANIFEST_KEY, digest, entry, chunks,
+                                                  {'schema_version': 1, 'documents': {}})
+            if not committed:
+                skipped.append({'path': str(path), 'sha256': digest, 'reason': 'same_file_sha256'})
+                continue
             imported.append(entry)
             added += count
         except Exception as exc:
             errors.append({'path': str(path), 'error': f'{type(exc).__name__}: {exc}'})
     return {'added_chunks': added, 'imported': imported, 'skipped': skipped, 'errors': errors,
-            'manifest': manifest}
+            'manifest': db.get_value(MANIFEST_KEY, {'schema_version': 1, 'documents': {}})}

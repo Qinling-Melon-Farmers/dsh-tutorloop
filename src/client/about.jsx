@@ -58,7 +58,7 @@ export function ReleaseNotice({ language = 'zh' }) {
       try { window.localStorage.setItem(noticeKey, 'seen') } catch { /* Storage may be disabled; dismissal still works for this page. */ }
       window.dispatchEvent(new window.Event(noticeKey)); setVisible(false)
     }}>{zh ? '知道了' : 'Dismiss'}</button></div>
-    <p>{zh ? '支持单文件 100 MiB 导入；新增侧边栏学习入口、插件信息与兼容性更新提示。' : 'Import files up to 100 MiB. New sidebar learning entry, plugin information and compatibility-aware update notices.'}</p>
+    <p>{zh ? '支持 DSH 0.2.2-rc.5 和 0.2.3-alpha.3。并发导入可保留各自的资料，保存失败时整体回滚；单文件上限仍为 100 MiB。' : 'Supports DSH 0.2.2-rc.5 and 0.2.3-alpha.3. Concurrent imports preserve each other’s materials and failed saves roll back together. The per-file limit remains 100 MiB.'}</p>
     <a href={`${REPOSITORY}/releases/tag/v${version}`} target="_blank" rel="noreferrer">{zh ? '阅读完整更新日志' : 'Read the full release notes'}</a>
   </aside>
 }

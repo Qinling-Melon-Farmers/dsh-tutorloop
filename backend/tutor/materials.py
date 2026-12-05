@@ -79,12 +79,12 @@ def import_file(path):
                      content_role='user_supplied_unverified', verification_status='unverified',
                      imported_at=datetime.now(timezone.utc).isoformat(),
                      search_text=unicodedata.normalize('NFKC', chunk['text']))
-    added = db.add_chunks(chunks)
     document = {'document_id': 'file:' + digest, 'sha256': digest, 'filename': target.name,
                 'path': str(target), 'size_bytes': len(raw), 'chunk_count': len(chunks),
                 'verification_status': 'unverified'}
-    manifest['documents'][digest] = document
-    db.set_value('material_manifest_v1', manifest)
+    added, imported = db.import_document('material_manifest_v1', digest, document, chunks)
+    if not imported:
+        return {'added_chunks': 0, 'documents': [], 'skipped': [{'path': str(target), 'sha256': digest}], 'errors': [], 'statuses': ['相同文件内容已导入。']}
     return {'added_chunks': added, 'documents': [document], 'skipped': [], 'errors': [],
             'sources': [source_summary(chunk) for chunk in chunks],
             'statuses': ['保存导入文本与来源；用户提供的材料不自动认定为官方内容。']}
