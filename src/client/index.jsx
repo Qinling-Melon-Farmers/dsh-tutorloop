@@ -8,10 +8,12 @@ import { createUpdateStatus, mainWorkspaceCwd } from './plugin-info.js'
 
 export const inject = ['slots', 'layout']
 
-export function ConversationTutorLoop({ sessionId, useSessions, viewRequest, completeViewRequest, openView, status, openSettings }) {
+export function ConversationTutorLoop({ sessionId, useSessions, viewRequest, completeViewRequest, status, openSettings }) {
   const cwd = useSessions(snapshot => snapshot.byId[sessionId]?.cwd ?? '')
   useEffect(() => { if (viewRequest?.view === 'tutorloop') completeViewRequest?.() }, [viewRequest, completeViewRequest])
-  return <TutorLoopPanel key={cwd} cwd={cwd} openChat={() => openView?.('chat', '')} status={status} openSettings={openSettings} />
+  // openView addresses typed Session entities, not an unfocused tab change.
+  // Keep the copied request visible and let the user select the native chat tab.
+  return <TutorLoopPanel key={cwd} cwd={cwd} status={status} openSettings={openSettings} />
 }
 
 function MainTutorLoop({ useSessions, status, ctx, openSettings }) {
@@ -232,7 +234,7 @@ export function TutorLoopPanel({ cwd, openChat, status, openSettings }) {
   async function copyToChat(request) {
     let copied = false
     try { if (navigator.clipboard?.writeText) { await navigator.clipboard.writeText(request); copied = true } } catch { /* show the request if clipboard permission is unavailable */ }
-    setNotice(copied ? '请求已复制。已切回聊天，粘贴并发送即可。' : `复制失败，请手动复制：“${request}”`)
+    setNotice(copied ? '请求已复制，请切换到对话页粘贴并发送。' : `复制失败，请手动复制：“${request}”`)
     if (copied) openChat?.()
   }
 

@@ -10,7 +10,7 @@ The package check rejects unexpected files and verifies required runtime assets.
 
 CI has read-only repository access and checkout does not persist Git credentials. Fork PR code runs only in that low-permission CI context. Official actions are pinned to full commit IDs resolved from their official major-version tags; Dependabot proposes future updates for review.
 
-The SDK matrix also installs the official DSH `0.2.2-rc.5` and `0.2.3-alpha.3` packages in isolation. `scripts/check-dsh-compat.mjs` runs an actual AgentLoop and native tool registry through TutorLoop's Python import bridge against a temporary learning database. Its model adapter is deterministic: it checks integration and persistence boundaries, not LLM teaching quality, and requires no model credentials. The alpha job uses a Node 24 release meeting the host's minimum of 24.22.3.
+The SDK matrix also installs the official DSH `0.2.2-rc.5`, `0.2.3-alpha.3` and `0.3.0-alpha.1` packages in isolation. `scripts/check-dsh-compat.mjs` runs an actual AgentLoop and native tool registry through TutorLoop's Python import bridge against a temporary learning database. Its model adapter is deterministic: it checks integration and persistence boundaries, not LLM teaching quality, and requires no model credentials. The alpha jobs use a Node 24 release meeting the host's minimum of 24.22.3.
 
 ## Issue guidance
 

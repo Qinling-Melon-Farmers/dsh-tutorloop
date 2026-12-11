@@ -21,7 +21,7 @@ const english = {
   '正在加载题目图像，完成后请确认内容完整。': 'Loading question images. Confirm they are complete once loaded.',
   '我已看清题干、材料和选项中的全部图像': 'I can clearly see every image in the question, materials, and options',
   ' 个词': ' words', '请导师批改（复制请求）': 'Ask tutor to review (copy request)',
-  '请求已复制。已切回聊天，粘贴并发送即可。': 'Request copied. Paste and send it in chat.',
+  '请求已复制，请切换到对话页粘贴并发送。': 'Request copied. Switch to Chat, then paste and send it.',
   '答案已保存。点击“请导师批改”复制请求，再回聊天粘贴发送。': 'Answer saved. Use “Ask tutor to review” to copy the request, then paste and send it in chat.',
   '已完成': 'Finished', '整卷逐题作答，行测单选自动判分。': 'Work through the paper one item at a time. Valid multiple-choice items are graded on submission.',
   '跟随 DSH': 'Follow DSH',

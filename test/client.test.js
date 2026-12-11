@@ -142,11 +142,11 @@ test('native view mounts with session scope, student records, forms and disposes
     let copiedText = ''
     Object.defineProperty(window.navigator, 'clipboard', { configurable: true, value: { writeText: async text => { copiedText = text } } })
     await flush(() => button('请导师批改（复制请求）').click())
-    assert.equal(opened, 'chat')
+    assert.equal(opened, '', 'copying must not fabricate a focus for the host openView API')
     assert.match(copiedText, /exercise_id="ex1"/)
     assert.match(copiedText, /attempt_id="a1"/)
     assert.match(copiedText, /不要改读其他/)
-    assert.match(document.body.textContent, /请求已复制/)
+    assert.match(document.body.textContent, /请求已复制，请切换到对话页粘贴并发送/)
     assert.match(client.gradingRequest('ex1', 'a1', 'en'), /exercise_id="ex1"/)
     assert.doesNotMatch(client.gradingRequest('ex1', 'a1', 'en'), /请/)
     // No clipboard API must not claim success or navigate away from the fallback text.

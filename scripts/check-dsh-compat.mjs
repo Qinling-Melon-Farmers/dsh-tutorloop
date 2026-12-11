@@ -12,7 +12,11 @@ if (!process.argv[2]) throw new Error('usage: node scripts/check-dsh-compat.mjs 
 const sdk = createRequire(join(resolve(process.argv[2]), 'package.json'))
 const load = name => import(pathToFileURL(sdk.resolve(name)).href)
 const { Context } = await load('@deepseek-ai/cordis')
-const { SessionStore, SessionId } = await load('@deepseek-ai/dsh-session')
+const sessionModule = await load('@deepseek-ai/dsh-session')
+const { SessionId } = sessionModule
+// 0.3 splits the implementation from the public Session definitions.
+const { SessionStore } = typeof sessionModule.SessionStore === 'function'
+  ? sessionModule : await load('@deepseek-ai/dsh-session-store')
 const { SessionProjectionRegistry } = await load('@deepseek-ai/dsh-session-projection')
 const { AgentRegistry } = await load('@deepseek-ai/dsh-agent')
 const { AgentLoop } = await load('@deepseek-ai/dsh-agent-loop')
@@ -20,11 +24,16 @@ const { LlmAdapter, LlmRuntime, ToolCallId, createUserMessage } = await load('@d
 const { SystemPrompt } = await load('@deepseek-ai/dsh-system-prompt')
 const { ToolRuntime } = await load('@deepseek-ai/dsh-tools')
 const version = JSON.parse(await readFile(sdk.resolve('@deepseek-ai/dsh-llm/package.json'), 'utf8')).version
+assert.equal(version, JSON.parse(await readFile(sdk.resolve('@deepseek-ai/dsh/package.json'), 'utf8')).version, 'host and SDK versions must match')
 const workspace = await mkdtemp(join(tmpdir(), 'tutor-sdk-'))
 const root = new Context()
 let requests = 0
 try {
   await writeFile(join(workspace, 'source.txt'), 'Synthetic material: verify evidence before making a claim. '.repeat(30))
+  if (typeof sessionModule.SessionStore !== 'function') {
+    await root.plugin(await load('@deepseek-ai/dsh-session-persistence-jsonl'), { root: join(workspace, 'sessions') })
+    await root.plugin((await load('@deepseek-ai/dsh-session-data-persisted')).default)
+  }
   new SessionProjectionRegistry(root)
   new SessionStore(root)
   await root.plugin(AgentRegistry)
@@ -45,7 +54,7 @@ try {
     }
   }
   root.llm.registerAdapter(['fixture'], new Adapter())
-  await root.plugin(AgentLoop, { agents: [], maxParallelToolCalls: 1 })
+  await root.plugin(AgentLoop, { maxParallelToolCalls: 1 })
   await root.plugin(plugin, {
     workspacePath: workspace,
     dbPath: join(workspace, 'learning.sqlite3'),
@@ -55,13 +64,19 @@ try {
   const agent = await root.agentLoop.create(SessionId('tutor-compat'), { provider: 'fixture', model: 'fixture' }, { cwd: workspace })
   agent.followup(createUserMessage({ source: { kind: 'user' }, content: [{ type: 'text', text: 'Import the synthetic source.' }] }))
   await agent.whenIdle()
-  const events = agent.session.snapshotEvents()
+  const events = typeof agent.session.readEvents === 'function'
+    ? await agent.session.readEvents() : agent.session.snapshotEvents()
   assert.equal(requests, 2, JSON.stringify(events.filter(e => e.type === 'turn/end')))
   const result = events.find(e => e.type === 'tool/result')
   assert.ok(result, 'tool ran through the official registry')
   assert.ok(!result.data.message.isError, JSON.stringify(result.data.message))
   assert.match(JSON.stringify(result.data.message), /added_chunks/)
   assert.equal(events.find(e => e.type === 'turn/end').data.reason.kind, 'completed')
+  if (typeof sessionModule.SessionStore !== 'function') {
+    await root.sessions.flush(agent.session)
+    const stored = await root.sessionData.open(agent.session.id, { mode: 'read' })
+    assert.deepEqual(await stored.readEvents(), events, 'persisted session must retain the complete tool result')
+  }
   console.log(`DSH ${version}: official AgentLoop -> TutorLoop tool -> Python import -> completed turn passed.`)
 } finally {
   await root.fiber.dispose()

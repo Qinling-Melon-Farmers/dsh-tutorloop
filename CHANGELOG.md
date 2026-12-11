@@ -5,6 +5,22 @@
 This file records user-facing changes checked against git tags and history, with npm publication status checked against the [public registry](https://registry.npmjs.org/dsh-tutorloop). Dates use Asia/Shanghai (UTC+8). See [Releases](https://github.com/Qinling-Melon-Farmers/dsh-tutorloop/releases) for the full history.
 
 
+## [0.5.2] - 2026-12-12
+
+### 中文
+
+- 新增 DSH `0.3.0-alpha.1` 的明确兼容声明，保留已支持的 0.2 宿主。0.3 alpha 需 Node `^24.22.3 || >=26.13.1`；不会自动升级宿主，也不提前声明未来 alpha 兼容。
+- 适配验证采用 0.3 拆分后的官方 SessionStore、持久化 SessionData 和原生工具注册表，移除已废弃的 AgentLoop agents 配置。CI 同时覆盖 0.2.2-rc.5、0.2.3-alpha.3 和 0.3.0-alpha.1 的实际工具导入链路。
+- 修复会话学习面板复制请求后错误显示“已切回聊天”的问题。新宿主的 openView 要求实体焦点，不再传入空字符串；复制后明确提示手动切换原生对话页签。保留左侧面板既有返回对话行为。
+- 保留单文件 100 MiB 导入和现有学习记录格式；同步中英文使用说明和应用内更新公告。
+
+### English
+
+- Explicitly support DSH `0.3.0-alpha.1` while retaining supported 0.2 hosts. The 0.3 alpha host requires Node `^24.22.3 || >=26.13.1`; no automatic host upgrade or untested future-alpha compatibility is claimed.
+- Validate against the split official SessionStore, persisted SessionData and native tool registry; remove the obsolete AgentLoop agents configuration. CI covers real tool imports on 0.2.2-rc.5, 0.2.3-alpha.3 and 0.3.0-alpha.1.
+- Fix misleading “switched back to chat” feedback after copying requests in the conversation panel. The host's openView requires an entity focus, so no empty string is passed; the notice now asks users to select the native Chat tab. Preserve the sidebar panel's existing return-to-conversation behavior.
+- Retain the 100 MiB per-file import limit and existing learning-record format. Update both READMEs and in-app release notices.
+
 ## [0.5.1] - 2026-12-05
 
 ### 中文
