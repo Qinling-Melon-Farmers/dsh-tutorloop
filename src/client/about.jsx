@@ -58,7 +58,7 @@ export function ReleaseNotice({ language = 'zh' }) {
       try { window.localStorage.setItem(noticeKey, 'seen') } catch { /* Storage may be disabled; dismissal still works for this page. */ }
       window.dispatchEvent(new window.Event(noticeKey)); setVisible(false)
     }}>{zh ? '知道了' : 'Dismiss'}</button></div>
-    <p>{zh ? '新增 DSH 0.3.0-alpha.1 支持，保留原有 0.2 系列支持。会话面板复制请求后，请切换到对话页粘贴发送；单文件上限仍为 100 MiB。' : 'Adds DSH 0.3.0-alpha.1 support and retains supported 0.2 hosts. After copying a request in the conversation panel, switch to Chat to paste and send it. The per-file limit remains 100 MiB.'}</p>
+    <p>{zh ? '新增 DSH 0.3.0-rc.1 支持，保留原有 0.2 系列支持。会话面板复制请求后，请切换到对话页粘贴发送；单文件上限仍为 100 MiB。' : 'Adds DSH 0.3.0-rc.1 support and retains supported 0.2 hosts. After copying a request in the conversation panel, switch to Chat to paste and send it. The per-file limit remains 100 MiB.'}</p>
     <a href={`${REPOSITORY}/releases/tag/v${version}`} target="_blank" rel="noreferrer">{zh ? '阅读完整更新日志' : 'Read the full release notes'}</a>
   </aside>
 }

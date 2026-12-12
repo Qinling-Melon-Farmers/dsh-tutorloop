@@ -5,6 +5,18 @@
 This file records user-facing changes checked against git tags and history, with npm publication status checked against the [public registry](https://registry.npmjs.org/dsh-tutorloop). Dates use Asia/Shanghai (UTC+8). See [Releases](https://github.com/Qinling-Melon-Farmers/dsh-tutorloop/releases) for the full history.
 
 
+## [0.5.3] - 2026-12-12
+
+### 中文
+
+- 允许在 DSH `0.3.0-rc.1` 安装和启用 TutorLoop。保留 alpha.1 和已有 0.2 兼容范围，学习记录无需迁移，单文件上限仍为 100 MiB。
+- 将 RC.1 加入持续集成，验证真实工具调用、Python 资料导入与回合结束。
+
+### English
+
+- Allow installation and activation on DSH `0.3.0-rc.1` alongside alpha.1 and supported 0.2 hosts. Existing records need no migration. The per-file limit remains 100 MiB.
+- Add RC.1 to CI to exercise tool invocation, Python import and turn completion.
+
 ## [0.5.2] - 2026-12-12
 
 ### 中文

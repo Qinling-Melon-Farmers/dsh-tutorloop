@@ -94,7 +94,7 @@ dsh plugin --profile web add dsh-tutorloop@${version}
 npx --yes --package=dsh-tutorloop@${version} dsh-tutorloop setup
 \`\`\`
 
-需要 / Requires: DSH 0.2.1-rc.2 / 0.2.2-rc.1–rc.5 / 0.2.3-alpha.3 / 0.3.0-alpha.1; Python 3.11+. DSH 0.2.3-alpha.3 / 0.3.0-alpha.1 require Node ^24.22.3 || >=26.13.1.
+需要 / Requires: DSH 0.2.1-rc.2 / 0.2.2-rc.1–rc.5 / 0.2.3-alpha.3 / 0.3.0-alpha.1 / 0.3.0-rc.1; Python 3.11+. DSH 0.2.3-alpha.3 / 0.3.0-alpha.1 / 0.3.0-rc.1 require Node ^24.22.3 || >=26.13.1.
 
 附件直接下载自 npm，已核对 SHA512；与 npm 安装内容一致。
 The attached tarball is downloaded from npm and verified against its SHA512 integrity.

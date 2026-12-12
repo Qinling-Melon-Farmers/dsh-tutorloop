@@ -22,7 +22,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        sdk: ['0.2.2-rc.5', '0.2.3-alpha.3', '0.3.0-alpha.1']
+        sdk: ['0.2.2-rc.5', '0.2.3-alpha.3', '0.3.0-alpha.1', '0.3.0-rc.1']
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v5
         with:

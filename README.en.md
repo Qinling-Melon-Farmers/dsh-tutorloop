@@ -1,6 +1,6 @@
 # dsh-tutorloop
 
-**0.5.2 (2026-12-12):** Adds DSH `0.3.0-alpha.1` support while retaining supported 0.2 hosts. Corrects navigation guidance after copying a request from the conversation panel. The import limit remains 100 MiB.
+**0.5.3 (2026-12-12):** Adds DSH `0.3.0-rc.1` support alongside alpha.1 and previously supported 0.2 hosts. The import limit remains 100 MiB.
 
 [![npm version](https://img.shields.io/npm/v/dsh-tutorloop.svg)](https://www.npmjs.com/package/dsh-tutorloop)
 [![npm downloads](https://img.shields.io/npm/dm/dsh-tutorloop.svg)](https://www.npmjs.com/package/dsh-tutorloop)
@@ -16,7 +16,7 @@ The **current DSH session model** teaches, writes questions, and reviews written
 
 ## Installation
 
-Supports DSH `0.2.1-rc.2`, `0.2.2-rc.1–rc.5`, `0.2.3-alpha.3` and `0.3.0-alpha.1`. The last two require Node `^24.22.3 || >=26.13.1`; meet your host's Node requirements. The plugin needs Python `3.11+`. Install the official npm package; the npm badge above shows the available version.
+Supports DSH `0.2.1-rc.2`, `0.2.2-rc.1–rc.5`, `0.2.3-alpha.3`, `0.3.0-alpha.1` and `0.3.0-rc.1`. The last three require Node `^24.22.3 || >=26.13.1`; meet your host's Node requirements. The plugin needs Python `3.11+`. Install the official npm package; the npm badge above shows the available version.
 
 ```bash
 dsh plugin --profile web add dsh-tutorloop
