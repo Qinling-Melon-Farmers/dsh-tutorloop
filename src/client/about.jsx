@@ -58,7 +58,7 @@ export function ReleaseNotice({ language = 'zh' }) {
       try { window.localStorage.setItem(noticeKey, 'seen') } catch { /* Storage may be disabled; dismissal still works for this page. */ }
       window.dispatchEvent(new window.Event(noticeKey)); setVisible(false)
     }}>{zh ? '知道了' : 'Dismiss'}</button></div>
-    <p>{zh ? '新增 DSH 0.3.0-rc.1 支持，保留原有 0.2 系列支持。会话面板复制请求后，请切换到对话页粘贴发送；单文件上限仍为 100 MiB。' : 'Adds DSH 0.3.0-rc.1 support and retains supported 0.2 hosts. After copying a request in the conversation panel, switch to Chat to paste and send it. The per-file limit remains 100 MiB.'}</p>
+    <p>{zh ? '修正 DSH 兼容性声明。已验证 0.3.0-rc.1 和 0.3.0-rc.2，同一发行线的后续 RC 及 0.3.0 正式版可通过版本检查。保留此前支持的宿主版本。 宿主现在可以在加载前识别不支持的版本。升级不改变学习记录、启用状态或 100 MiB 单文件导入上限。' : 'Corrects the DSH compatibility declaration. Tested on 0.3.0-rc.1 and 0.3.0-rc.2. Later RCs in this line and the final 0.3.0 release pass the version check. Previously supported hosts remain supported. The host can now detect unsupported versions before loading the plugin. Learning records, activation state and the 100 MiB import limit are unchanged.'}</p>
     <a href={`${REPOSITORY}/releases/tag/v${version}`} target="_blank" rel="noreferrer">{zh ? '阅读完整更新日志' : 'Read the full release notes'}</a>
   </aside>
 }

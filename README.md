@@ -1,6 +1,6 @@
 # dsh-tutorloop
 
-**0.5.3（2026-12-12）**：新增 DSH `0.3.0-rc.1` 支持，保留 alpha.1 和原有 0.2 系列支持。资料导入上限仍为 100 MiB。
+**0.5.4（2026-12-14）** 修正 DSH 兼容性声明。已验证 `0.3.0-rc.1` 和 `0.3.0-rc.2`，同一发行线的后续 RC 及 `0.3.0` 正式版可通过版本检查。保留此前支持的宿主版本。宿主现在可以在加载前识别不支持的版本。升级不改变学习记录、启用状态或 100 MiB 单文件导入上限。
 
 [![npm version](https://img.shields.io/npm/v/dsh-tutorloop.svg)](https://www.npmjs.com/package/dsh-tutorloop)
 [![npm downloads](https://img.shields.io/npm/dm/dsh-tutorloop.svg)](https://www.npmjs.com/package/dsh-tutorloop)
@@ -16,7 +16,7 @@
 
 ## 安装
 
-支持 DSH `0.2.1-rc.2` 、`0.2.2-rc.1～rc.5`、`0.2.3-alpha.3` 、`0.3.0-alpha.1` 与 `0.3.0-rc.1`。后三者需 Node `^24.22.3 || >=26.13.1`；请满足所用宿主的 Node 要求。插件需要 Python `3.11+`。通过正式 npm 包安装，当前版本见页首 npm 徽章。
+支持 DSH `0.2.1-rc.2` 、`0.2.2-rc.1～rc.5`、`0.2.3-alpha.3` 、`0.3.0-alpha.1` 与 `>=0.3.0-rc.1 <0.3.1-0`。后三者需 Node `^24.22.3 || >=26.13.1`；请满足所用宿主的 Node 要求。插件需要 Python `3.11+`。通过正式 npm 包安装，当前版本见页首 npm 徽章。
 
 ```bash
 dsh plugin --profile web add dsh-tutorloop

@@ -5,6 +5,20 @@
 This file records user-facing changes checked against git tags and history, with npm publication status checked against the [public registry](https://registry.npmjs.org/dsh-tutorloop). Dates use Asia/Shanghai (UTC+8). See [Releases](https://github.com/Qinling-Melon-Farmers/dsh-tutorloop/releases) for the full history.
 
 
+## [0.5.4] - 2026-12-14
+
+### 中文
+
+- 修正 DSH 兼容性声明。已验证 `0.3.0-rc.1` 和 `0.3.0-rc.2`，同一发行线的后续 RC 及 `0.3.0` 正式版可通过版本检查。保留此前支持的宿主版本。
+- 宿主现在可以在加载前识别不支持的版本。升级不改变学习记录、启用状态或 100 MiB 单文件导入上限。
+- 官方安装器读取顶层 `engines.dsh`。新增版本边界回归测试，避免因逐个枚举 RC 而拒绝升级。范围止于 `0.3.1-0` 之前，未来版本仍需实际验证。
+
+### English
+
+- Corrects the DSH compatibility declaration. Tested on `0.3.0-rc.1` and `0.3.0-rc.2`. Later RCs in this line and the final `0.3.0` release pass the version check. Previously supported hosts remain supported.
+- The host can now detect unsupported versions before loading the plugin. Learning records, activation state and the 100 MiB import limit are unchanged.
+- The official installer reads top-level `engines.dsh`. Regression tests cover the range boundaries so a new RC number alone no longer blocks upgrades. The range stops before `0.3.1-0`. Future builds still require runtime testing.
+
 ## [0.5.3] - 2026-12-12
 
 ### 中文
