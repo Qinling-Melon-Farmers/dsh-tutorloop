@@ -40,6 +40,12 @@ def connect():
             submission_id TEXT NOT NULL UNIQUE, answer TEXT NOT NULL,
             status TEXT NOT NULL, feedback TEXT, elapsed_seconds REAL NOT NULL,
             assisted INTEGER NOT NULL, revision INTEGER NOT NULL, created_at TEXT NOT NULL);
+        CREATE TABLE IF NOT EXISTS exercise_drafts (
+            exercise_id TEXT PRIMARY KEY REFERENCES exercises(id),
+            answer TEXT NOT NULL DEFAULT '', revision INTEGER NOT NULL DEFAULT 0,
+            updated_at TEXT NOT NULL);
+        CREATE TABLE IF NOT EXISTS feedback_times (
+            attempt_id TEXT PRIMARY KEY REFERENCES tutor_attempts(id), graded_at TEXT NOT NULL);
         CREATE TABLE IF NOT EXISTS reviews (
             seed_id TEXT PRIMARY KEY, skill TEXT NOT NULL, due_at TEXT NOT NULL,
             successes INTEGER NOT NULL DEFAULT 0, last_attempt_id TEXT NOT NULL,

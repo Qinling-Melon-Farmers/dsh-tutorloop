@@ -310,10 +310,12 @@ def reveal(exercise_id, kind='hint'):
     return ex['question']['hint'] if kind == 'hint' else ex['question']['reference_answer']
 
 
-def submit_answer(exercise_id, answer, submission_id, expected_version, visual_confirmed=False):
+def submit_answer(exercise_id, answer, submission_id, expected_version, visual_confirmed=False, draft_revision=None):
     answer = str(answer).strip()
     if not answer or len(answer) > 12000 or not submission_id or len(submission_id) > 200:
         raise ValueError('答案为空、过长或提交编号无效。')
+    if draft_revision is not None and (type(draft_revision) is not int or draft_revision < 0):
+        raise ValueError('草稿版本无效。')
     with db.connect() as con:
         con.execute('BEGIN IMMEDIATE')
         existing = con.execute('SELECT * FROM tutor_attempts WHERE submission_id=?', (submission_id,)).fetchone()
@@ -325,6 +327,9 @@ def submit_answer(exercise_id, answer, submission_id, expected_version, visual_c
             row = con.execute('SELECT * FROM exercises WHERE id=?', (exercise_id,)).fetchone()
             if not row or row['version'] != expected_version:
                 raise ValueError('页面中的练习版本已变化，请刷新后再提交。')
+            draft = con.execute('SELECT revision FROM exercise_drafts WHERE exercise_id=?', (exercise_id,)).fetchone()
+            if draft_revision is not None and draft_revision != (draft['revision'] if draft else 0):
+                raise ValueError('草稿已在其他窗口更改，请复制答案后重新打开练习。')
             q = _question(json.loads(row['question']), json.loads(row['sources']))
             if not isinstance(visual_confirmed, bool):
                 raise ValueError('visual_confirmed须为布尔值。')
@@ -342,6 +347,9 @@ def submit_answer(exercise_id, answer, submission_id, expected_version, visual_c
                         (attempt_id, exercise_id, submission_id, answer, 'pending', None, elapsed,
                          int(bool(row['hints_used'] or row['answer_shown'] or revision)), revision, now()))
             con.execute('UPDATE exercises SET version=version+1 WHERE id=?', (exercise_id,))
+            con.execute('''INSERT INTO exercise_drafts(exercise_id,answer,revision,updated_at)
+                VALUES (?, '', 1, ?) ON CONFLICT(exercise_id) DO UPDATE SET
+                answer='', revision=revision+1, updated_at=excluded.updated_at''', (exercise_id, now()))
     ex = get_exercise(exercise_id)
     attempt = next(a for a in attempts_for(exercise_id) if a['id'] == attempt_id)
     if ex['question']['question_type'] == 'single_choice' and attempt['status'] == 'pending':
@@ -377,6 +385,7 @@ def apply_feedback(attempt_id, feedback):
                 raise ValueError('本次作答已有批改，不能覆盖历史分数。')
             return result
         con.execute("UPDATE tutor_attempts SET status='graded',feedback=? WHERE id=?", (db.dumps(result), attempt_id))
+        con.execute('INSERT OR IGNORE INTO feedback_times(attempt_id,graded_at) VALUES (?,?)', (attempt_id, now()))
         if result['grading_status'] == 'qualitative':
             return result
         old = con.execute('SELECT successes,due_at FROM reviews WHERE seed_id=?', (ex['seed_id'],)).fetchone()
@@ -429,6 +438,70 @@ def overview():
             'seed_choices': [{'id': r['question']['id'], 'subject': r['question']['subject'],
                               'skill': r['question']['skill'], 'stem': r['question']['stem']} for r in seeds()],
             'workspace_choices': _generated_choices()}
+
+
+def draft_get(exercise_id):
+    with db.connect() as con:
+        if not con.execute('SELECT 1 FROM exercises WHERE id=?', (exercise_id,)).fetchone():
+            raise ValueError('Exercise not found.')
+        row = con.execute('SELECT answer,revision FROM exercise_drafts WHERE exercise_id=?', (exercise_id,)).fetchone()
+        return dict(row) if row else {'answer': '', 'revision': 0}
+
+
+def _draft_write(exercise_id, answer, revision, expected_version):
+    if not isinstance(exercise_id, str) or not exercise_id or not isinstance(answer, str) or len(answer) > 12000:
+        raise ValueError('Invalid draft.')
+    if type(revision) is not int or revision < 0 or type(expected_version) is not int or expected_version < 0:
+        raise ValueError('Invalid draft revision or exercise version.')
+    with db.connect() as con:
+        con.execute('BEGIN IMMEDIATE')
+        ex = con.execute('SELECT version FROM exercises WHERE id=?', (exercise_id,)).fetchone()
+        row = con.execute('SELECT revision FROM exercise_drafts WHERE exercise_id=?', (exercise_id,)).fetchone()
+        if not ex or ex['version'] != expected_version or revision != (row['revision'] if row else 0):
+            raise ValueError('Draft conflict; reload before editing.')
+        con.execute("""INSERT INTO exercise_drafts(exercise_id,answer,revision,updated_at) VALUES (?,?,?,?)
+            ON CONFLICT(exercise_id) DO UPDATE SET answer=excluded.answer,
+            revision=excluded.revision,updated_at=excluded.updated_at""", (exercise_id, answer, revision + 1, now()))
+        return {'answer': answer, 'revision': revision + 1}
+
+
+def draft_save(exercise_id, answer, revision, expected_version):
+    return _draft_write(exercise_id, answer, revision, expected_version)
+
+
+def draft_clear(exercise_id, revision, expected_version):
+    return _draft_write(exercise_id, '', revision, expected_version)
+
+
+def gui_overview():
+    result = overview()
+    # SQLite timestamps are ISO UTC; use the student's local calendar day.
+    local_start = datetime.now().astimezone().replace(hour=0, minute=0, second=0, microsecond=0).astimezone(timezone.utc).isoformat()
+    with db.connect() as con:
+        completed = con.execute("SELECT COUNT(DISTINCT exercise_id) FROM tutor_attempts WHERE status='graded' AND created_at>=?", (local_start,)).fetchone()[0]
+        pending = [dict(r) for r in con.execute("""SELECT a.exercise_id,e.topic AS skill,a.id AS attempt_id
+            FROM tutor_attempts a JOIN exercises e ON e.id=a.exercise_id
+            WHERE a.status='pending' ORDER BY a.created_at DESC,a.id DESC""")]
+        unfinished = [dict(r) for r in con.execute("""SELECT e.id AS exercise_id,e.topic AS skill,
+            CASE WHEN length(COALESCE(d.answer,''))>0 THEN 1 ELSE 0 END AS has_draft
+            FROM exercises e LEFT JOIN exercise_drafts d ON d.exercise_id=e.id
+            WHERE length(COALESCE(d.answer,''))>0 OR NOT EXISTS (SELECT 1 FROM tutor_attempts a WHERE a.exercise_id=e.id)
+            ORDER BY COALESCE(d.updated_at,e.created_at) DESC,e.id DESC""")]
+        for row in unfinished:
+            row['has_draft'] = bool(row['has_draft'])
+        recent_feedback = [dict(r) for r in con.execute("""SELECT a.exercise_id,e.topic AS skill,a.id AS attempt_id,
+            COALESCE(f.graded_at,a.created_at) AS feedback_at
+            FROM tutor_attempts a JOIN exercises e ON e.id=a.exercise_id
+            LEFT JOIN feedback_times f ON f.attempt_id=a.id WHERE a.status='graded'
+            ORDER BY COALESCE(f.graded_at,a.created_at) DESC,a.id DESC LIMIT 5""")]
+        recent = con.execute("""SELECT MAX(stamp) FROM (
+            SELECT created_at AS stamp FROM exercises UNION ALL
+            SELECT created_at FROM tutor_attempts UNION ALL
+            SELECT graded_at FROM feedback_times UNION ALL
+            SELECT updated_at FROM exercise_drafts WHERE answer!='')""").fetchone()[0]
+    result['today'] = {'completed': completed, 'pending': pending, 'unfinished': unfinished, 'recent_at': recent,
+                       'recent_feedback': recent_feedback}
+    return result
 
 
 def export_memoir():

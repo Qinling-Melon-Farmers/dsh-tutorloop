@@ -4,6 +4,7 @@ import { mountStyles } from './styles.js'
 import { detectLanguage, localize } from './i18n.js'
 import { RichContent, imageRequirements } from './rich-content.jsx'
 import { PluginAbout, ReleaseNotice, TutorLoopIcon, useShellLanguage, VERSION } from './about.jsx'
+import { useExerciseDraft } from './draft.js'
 import { createUpdateStatus, mainWorkspaceCwd } from './plugin-info.js'
 
 export const inject = ['slots', 'layout']
@@ -82,7 +83,7 @@ export function TutorLoopPanel({ cwd, openChat, status, openSettings }) {
   const [hostLanguage, setHostLanguage] = useState(detectLanguage)
   const [languageReady, setLanguageReady] = useState(false)
   const language = languageMode === 'auto' ? hostLanguage : languageMode
-  const [tab, setTab] = useState('练习')
+  const [tab, setTab] = useState('今日学习')
   const [overview, setOverview] = useState(null)
   const [student, setStudent] = useState(null)
   const [sources, setSources] = useState([])
@@ -183,7 +184,10 @@ export function TutorLoopPanel({ cwd, openChat, status, openSettings }) {
   const visualsLoaded = !imageInfo.unsupported && question?.visual_supported !== false && imageInfo.urls.length > 0 && imageInfo.urls.every(url => imageStates[url] === 'loaded')
   const visualBlocked = visualRequired && (!visualsLoaded || !visualConfirmed)
   const onAssetState = useCallback((url, state) => setImageStates(previous => previous[url] === state ? previous : { ...previous, [url]: state }), [])
-  useEffect(() => { setAnswer(''); setRevealText(''); setVisualConfirmed(false); submission.current = null }, [exercise?.id])
+  const draft = useExerciseDraft({ cwd, exercise, enabled: Boolean(overview?.today), answer, setAnswer, language })
+  useEffect(() => { if (tab !== '练习') draft.flush() }, [tab])
+  useEffect(() => { setRevealText(''); setVisualConfirmed(false); submission.current = null }, [exercise?.id])
+  useEffect(() => { if (!overview?.today) setAnswer('') }, [exercise?.id, Boolean(overview?.today)])
 
   // 批改自动回流:待批改期间轻量轮询,聊天模型批改完自动更新面板;面板重新可见时也刷新。
   const pendingRef = useRef(false)
@@ -205,10 +209,10 @@ export function TutorLoopPanel({ cwd, openChat, status, openSettings }) {
     return () => { clearInterval(timer); aborter.abort() }
   }, [cwd, pending, exercise?.id])
   useEffect(() => {
-    const onVisible = () => { if (!document.hidden && active.current && cwd && pendingRef.current) run(signal => refresh(signal)) }
+    const onVisible = () => { if (!document.hidden && active.current && cwd && pendingRef.current) run(signal => refresh(signal, exercise?.id)) }
     document.addEventListener('visibilitychange', onVisible)
     return () => document.removeEventListener('visibilitychange', onVisible)
-  }, [cwd])
+  }, [cwd, exercise?.id])
 
   async function startPractice(id) {
     await run(async signal => {
@@ -223,9 +227,15 @@ export function TutorLoopPanel({ cwd, openChat, status, openSettings }) {
     event.preventDefault()
     if (!answer.trim() || !exercise || visualBlocked) return
     await run(async signal => {
+      if (!await draft.beforeSubmit()) return
       const signature = `${exercise.id}:${answer}`
       if (submission.current?.signature !== signature) submission.current = { signature, id: globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(16).slice(2)}` }
-      const result = await studentAction(cwd, 'submit_answer', { exercise_id: exercise.id, answer, submission_id: submission.current.id, expected_version: exercise.version, visual_confirmed: visualRequired && visualsLoaded && visualConfirmed }, signal)
+      let result
+      try {
+        result = await studentAction(cwd, 'submit_answer', { exercise_id: exercise.id, answer, submission_id: submission.current.id, expected_version: exercise.version, visual_confirmed: visualRequired && visualsLoaded && visualConfirmed, ...(draft.revision() != null ? { draft_revision: draft.revision() } : {}) }, signal)
+      } catch (error) { draft.submitFailed(); throw error }
+      await draft.submitted(result.exercise_version)
+      submission.current = null
       await refresh(signal, exercise.id)
       if (active.current) setNotice(result.status === 'pending' ? '答案已保存。点击“请导师批改”复制请求，再回聊天粘贴发送。' : '作答已记录，下面可查看反馈。')
     })
@@ -322,7 +332,13 @@ export function TutorLoopPanel({ cwd, openChat, status, openSettings }) {
   }
 
   async function openExercise(exerciseId) {
+    setTab('练习')
     await run(signal => refresh(signal, exerciseId))
+  }
+
+  async function openToday() {
+    setTab('今日学习')
+    await run(async signal => { await draft.flush(); await refresh(signal, exercise?.id) })
   }
 
   return localize(<div className="tutorloop-panel" data-dsh-plugin="tutorloop" data-dsh-part="conversation-view" data-conversation-composer-overlay="" lang={language === 'zh' ? 'zh-CN' : 'en'}><div className="tutorloop-content">
@@ -333,9 +349,23 @@ export function TutorLoopPanel({ cwd, openChat, status, openSettings }) {
       {profile && <div className="tutorloop-row"><strong data-tutorloop-content>{profile.name}</strong><span data-tutorloop-content>{profile.goal}</span><span className="tutorloop-badge">每天 {profile.daily_minutes} 分钟</span><span className="tutorloop-badge">{overview?.attempts ?? 0} 次记录 · {overview?.sources ?? 0} 个资料片段</span></div>}
       {error && <div role="alert" className="tutorloop-error"><p>{error}</p><details><summary>首次使用与运行帮助</summary><p>只需初始化一次运行环境，然后刷新或重启 DSH。无需启动 Streamlit，也不必另配模型密钥或强制填写 Python 路径。</p><p>初始化：<code>dsh-tutorloop setup</code></p><p>源码目录也可运行：<code>node scripts/cli.mjs setup</code></p><p>如果工作区尚未确认，请先在当前会话发送一条聊天消息，再刷新面板。</p></details></div>}
       {notice && <p role="status" className="tutorloop-notice">{notice}</p>}
-      <nav className="tutorloop-tabs" aria-label="学习面板">{['练习', '资料', '方法', '目标'].map(name => <button key={name} aria-selected={tab === name} disabled={busy} onClick={() => name === '方法' ? loadCards() : setTab(name)}>{name}</button>)}</nav>
+      <nav className="tutorloop-tabs" aria-label="学习面板">{['今日学习', '练习', '资料', '方法', '目标'].map(name => <button key={name} aria-selected={tab === name} disabled={busy} onClick={() => name === '方法' ? loadCards() : name === '今日学习' ? openToday() : setTab(name)}>{name}</button>)}</nav>
       {busy && <p role="status" className="tutorloop-muted">正在处理…</p>}
-      {tab === '练习' && <>
+      {tab === '今日学习' && overview?.today && <section className="tutorloop-card tutorloop-today" aria-label="今日学习">
+        <h2>今日学习</h2><p data-tutorloop-content>{profile?.goal || (language === 'zh' ? '设置学习目标，开始学习。' : 'Set a learning goal to get started.')}</p>
+        {draft.status && <p role="status" aria-live="polite">{draft.status}</p>}
+        <div className="tutorloop-stats"><div><strong>{overview.today.completed ?? 0}</strong><span>今日完成</span></div><div><strong>{overview.today.pending?.length ?? 0}</strong><span>待批改</span></div><div><strong>{overview.due?.length ?? 0}</strong><span>到期复习</span></div><div><strong>{profile?.daily_minutes ?? '—'}</strong><span>每日目标（分钟）</span></div></div>
+        <p><span>最近学习：</span><time>{overview.today.recent_at ? new Date(overview.today.recent_at).toLocaleString(language === 'zh' ? 'zh-CN' : 'en-US') : (language === 'zh' ? '暂无记录' : 'No activity yet')}</time></p>
+        {quiz?.active && <div className="tutorloop-row"><strong>整卷进行中</strong><button onClick={() => setTab('练习')}>继续整卷</button></div>}
+        {[...(overview.today.unfinished || [])].sort((a, b) => Number(b.has_draft) - Number(a.has_draft)).map(item => <div className="tutorloop-task" key={item.exercise_id}><span data-tutorloop-content>{item.skill}</span><span>{item.has_draft ? '有草稿' : '未完成'}</span><button disabled={busy} onClick={() => openExercise(item.exercise_id)}>继续练习</button></div>)}
+        {(overview.today.pending || []).map(item => <div className="tutorloop-task" key={item.attempt_id}><span data-tutorloop-content>{item.skill}</span><span>待批改</span><button disabled={busy} onClick={() => openExercise(item.exercise_id)}>查看待批改</button></div>)}
+        {(overview.today.recent_feedback || []).map(item => <div className="tutorloop-task" key={item.attempt_id}><span data-tutorloop-content>{item.skill}</span><span>最近反馈</span><time>{item.feedback_at ? new Date(item.feedback_at).toLocaleString(language === 'zh' ? 'zh-CN' : 'en-US') : ''}</time><button disabled={busy} onClick={() => openExercise(item.exercise_id)}>查看反馈</button></div>)}
+        {(overview.due || []).map(item => <div className="tutorloop-task" key={item.seed_id}><span data-tutorloop-content>{item.skill}</span><span>到期复习</span><button disabled={busy || pending} onClick={() => { setTab('练习'); startPractice(item.seed_id) }}>复习这题</button></div>)}
+        {!(quiz?.active || overview.today.unfinished?.length || overview.today.pending?.length || overview.today.recent_feedback?.length || overview.due?.length) && <p>今天暂无待办。选择新练习，或设置学习目标开始吧。</p>}
+        {Boolean(overview.reviews?.filter(item => !(overview.due || []).some(due => due.seed_id === item.seed_id)).length) && <details><summary>未来复习</summary>{overview.reviews.filter(item => !(overview.due || []).some(due => due.seed_id === item.seed_id)).map(item => <p key={item.seed_id}><span data-tutorloop-content>{item.skill}</span> · <time>{item.due_at ? new Date(item.due_at).toLocaleString(language === 'zh' ? 'zh-CN' : 'en-US') : ''}</time></p>)}</details>}
+        <div className="tutorloop-row"><button className="tutorloop-primary" onClick={() => setTab('练习')}>新练习</button><button onClick={() => setTab('目标')}>设置学习目标</button></div>
+      </section>}
+      {(tab === '练习' || (tab === '今日学习' && overview && !overview.today)) && <>
         <section className="tutorloop-card"><h2>开始一个小任务</h2>{(choices.length || overview?.workspace_choices?.length) ? <><label>练习<select value={seed} onChange={e => setSeed(e.target.value)}><option value="">请选择一题</option>{Boolean(overview?.workspace_choices?.length) && <optgroup label="本工作区（导师创建）">{overview.workspace_choices.map(item => <option key={item.id} value={item.id}>{item.skill} · {String(item.stem || '').slice(0, 24)}</option>)}</optgroup>}{Boolean(choices.length) && <optgroup label="内置示例">{choices.map(item => <option key={item.id} value={item.id}>{item.subject} · {item.skill}</option>)}</optgroup>}</select></label><label>方式<select value={mode} onChange={e => setMode(e.target.value)}><option value="coach">陪练：可提示与示范</option><option value="exam">自测：交卷后讲解</option></select></label><button className="tutorloop-primary" disabled={busy || !seed || pending} onClick={() => startPractice(seed)}>开始练习</button></> : <p>还没有练习。可以回到聊天，让 DSH 根据你的学习目标与已有资料创建一题。</p>}<p className="tutorloop-muted">仅显示与档案科目匹配的内置示例；当前主题的练习请导师基于资料创建，随后出现在“本工作区”分组。自编与 AI 练习均需核对。</p></section>
         {quiz?.active && <section className="tutorloop-card" aria-label="整卷进行中"><div className="tutorloop-row"><h2>{quiz.title || '整卷进行中'}</h2><span className="tutorloop-badge">第 {Math.min((quiz.index ?? 0) + 1, quiz.total ?? 0)} / {quiz.total} 题</span></div><div className="tutorloop-row"><button className="tutorloop-primary" disabled={busy || quiz.finished} onClick={() => quizAction('zhenti_next')}>{quiz.finished ? '已完成' : '下一题 →'}</button><button disabled={busy} onClick={() => quizAction('zhenti_quit', {}, () => setQuiz(null))}>结束并保留记录</button><button disabled={busy} onClick={() => quizAction('zhenti_report', {}, r => setQuizReport(r))}>查看报告</button></div><p className="tutorloop-muted">逐题作答后点“下一题”；单选题提交即自动判分，主观题按一键批改流程。完成后报告给出正确率与错题清单。</p></section>}
         {quizReport && <PaperReport report={quizReport} language={language} busy={busy} onOpenExercise={openExercise} />}
@@ -364,10 +394,11 @@ export function TutorLoopPanel({ cwd, openChat, status, openSettings }) {
             <label className="tutorloop-option"><input type="checkbox" checked={visualConfirmed} disabled={!visualsLoaded || busy || pending} onChange={event => setVisualConfirmed(event.target.checked)} />我已看清题干、材料和选项中的全部图像</label>
           </div>}
           <form onSubmit={submit}>
-            {question.question_type === 'single_choice' ? <fieldset disabled={busy || pending}><legend>请选择一个选项</legend>
-              {(question.options || []).map(option => <label className="tutorloop-option" key={option.id}><input type="radio" name={`answer-${exercise.id}`} value={option.id} checked={answer === option.id} onChange={e => setAnswer(e.target.value)} /><span>{option.id} · <RichContent blocks={option.blocks} text={option.text} onAssetState={onAssetState} language={language} /></span></label>)}
-            </fieldset> : <label>你的答案<textarea value={answer} disabled={busy || pending} onChange={e => setAnswer(e.target.value)} placeholder="用自己的话写出思路…" /></label>}
-            <div className="tutorloop-row"><button type="submit" className="tutorloop-primary" disabled={busy || pending || !answer.trim() || visualBlocked}>保存并提交</button>
+            {overview?.today && <div className="tutorloop-row"><span role="status" aria-live="polite">{draft.status}</span>{(answer || draft.hasDraft) && <button type="button" disabled={busy || draft.loading} onClick={draft.discard}>放弃草稿</button>}</div>}
+            {question.question_type === 'single_choice' ? <fieldset disabled={busy || pending || draft.loading}><legend>请选择一个选项</legend>
+              {(question.options || []).map(option => <label className="tutorloop-option" key={option.id}><input type="radio" name={`answer-${exercise.id}`} value={option.id} checked={answer === option.id} onChange={e => draft.change(e.target.value)} /><span>{option.id} · <RichContent blocks={option.blocks} text={option.text} onAssetState={onAssetState} language={language} /></span></label>)}
+            </fieldset> : <label>你的答案<textarea value={answer} disabled={busy || pending || draft.loading} onChange={e => draft.change(e.target.value)} placeholder="用自己的话写出思路…" /></label>}
+            <div className="tutorloop-row"><button type="submit" className="tutorloop-primary" disabled={busy || pending || draft.loading || !answer.trim() || visualBlocked}>保存并提交</button>
               {exercise.mode !== 'exam' && <><button type="button" disabled={busy || pending} onClick={() => reveal('hint')}>给一个提示</button><button type="button" disabled={busy || pending} onClick={() => reveal('answer')}>看示范</button></>}
             </div>
           </form>

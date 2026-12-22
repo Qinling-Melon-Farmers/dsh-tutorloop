@@ -5,6 +5,22 @@
 This file records user-facing changes checked against git tags and history, with npm publication status checked against the [public registry](https://registry.npmjs.org/dsh-tutorloop). Dates use Asia/Shanghai (UTC+8). See [Releases](https://github.com/Qinling-Melon-Farmers/dsh-tutorloop/releases) for the full history.
 
 
+## [0.6.0] - 2026-12-23
+
+### 中文
+
+- **从「今日学习」继续。** 打开面板即可查看当日完成数、待批改任务、到期复习、每日目标与最近活动。最近五条反馈可直接回到对应练习。优先展示有草稿的练习，点击可回到原题。进行中的整卷可以从这里继续。
+- **作答中途可以离开。** 停止输入 800 毫秒后，答案自动保存在当前工作区的本地学习库。等到保存成功再离开，下次打开原题即可继续。放弃草稿需要确认。提交成功时，作答入库和清空草稿在同一事务内完成。
+- **保护未提交的答案。** 草稿不出现在 Agent 的学习概览中。多窗口发生版本冲突时，先复制当前答案，再重新打开题目核对。草稿不会自动交卷，也不会计入成绩。
+- 已验证 DSH `0.3.0-rc.4`，保留已有学习记录、授权和单文件 100 MiB 导入上限。更新测试、解析及持续集成依赖。
+
+### English
+
+- **Resume from Today.** See completed exercises, pending feedback, due reviews, your daily goal and recent activity on opening the panel. Revisit the exercises behind the five most recent feedback entries. Exercises with drafts come first. Reopen the original question or continue an active quiz.
+- **Pause while writing.** After 800 ms of inactivity the answer saves to the local workspace database. Wait for the saved status before leaving. Reopening the exercise restores the text. Discarding requires confirmation. Submission stores the answer and clears its draft in one transaction.
+- **Keep unsubmitted work private.** Agent overviews omit drafts. If another window changes the exercise or draft, copy your answer before reopening the question. Drafts are never submitted or graded automatically.
+- Verified on DSH `0.3.0-rc.4`. Existing learning records, permissions and the 100 MiB per-file import limit are preserved. Updated testing, parsing and CI dependencies.
+
 ## [0.5.4] - 2026-12-14
 
 ### 中文

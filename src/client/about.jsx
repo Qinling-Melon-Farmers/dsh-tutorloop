@@ -58,7 +58,7 @@ export function ReleaseNotice({ language = 'zh' }) {
       try { window.localStorage.setItem(noticeKey, 'seen') } catch { /* Storage may be disabled; dismissal still works for this page. */ }
       window.dispatchEvent(new window.Event(noticeKey)); setVisible(false)
     }}>{zh ? '知道了' : 'Dismiss'}</button></div>
-    <p>{zh ? '修正 DSH 兼容性声明。已验证 0.3.0-rc.1 和 0.3.0-rc.2，同一发行线的后续 RC 及 0.3.0 正式版可通过版本检查。保留此前支持的宿主版本。 宿主现在可以在加载前识别不支持的版本。升级不改变学习记录、启用状态或 100 MiB 单文件导入上限。' : 'Corrects the DSH compatibility declaration. Tested on 0.3.0-rc.1 and 0.3.0-rc.2. Later RCs in this line and the final 0.3.0 release pass the version check. Previously supported hosts remain supported. The host can now detect unsupported versions before loading the plugin. Learning records, activation state and the 100 MiB import limit are unchanged.'}</p>
+    <p>{zh ? '打开「今日学习」，继续上次的练习，查看待批改任务和到期复习。停止输入 800 毫秒后，答案会自动保存到本地学习库。提交成功后清除草稿。遇到多窗口冲突时，请先复制答案，再重新打开练习。' : 'Open Today to resume an exercise, check submissions awaiting feedback and review due items. Answers save locally after 800 ms of inactivity. Successful submission clears the draft. If another window changes it, copy your answer before reopening the exercise.'}</p>
     <a href={`${REPOSITORY}/releases/tag/v${version}`} target="_blank" rel="noreferrer">{zh ? '阅读完整更新日志' : 'Read the full release notes'}</a>
   </aside>
 }

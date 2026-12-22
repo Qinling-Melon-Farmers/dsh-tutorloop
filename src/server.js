@@ -5,7 +5,7 @@ import { homedir } from 'node:os'
 import { createHash, randomUUID } from 'node:crypto'
 import { STUDENT_ACTIONS } from './actions.js'
 
-export const PUBLIC_ACTIONS = new Set(STUDENT_ACTIONS)
+export const PUBLIC_ACTIONS = new Set(STUDENT_ACTIONS.filter(action => action !== 'gui_overview'))
 
 function key(path) {
   let full = resolve(path)
@@ -145,7 +145,7 @@ export function createActionRoute(request, trust, config = {}) {
       const cwd = body.cwd ?? trust.defaultPath
       if (!trust.allows(cwd)) throw fail(403, '工作区尚未由当前宿主会话确认。')
       if (body.action === 'import_file' || body.action === 'import_folder') payload = await localImportPath(payload, cwd, body.action === 'import_folder')
-      const action = body.action === 'public_state' ? 'student_state' : body.action
+      const action = body.action === 'public_state' ? 'student_state' : body.action === 'overview' ? 'gui_overview' : body.action
       const data = await request(action, payload, controller.signal, { cwd })
       json(res, 200, { ok: true, data })
     } catch (error) {

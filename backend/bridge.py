@@ -14,6 +14,10 @@ def dispatch(request):
         raise ValueError('payload必须为对象。')
     handlers = {
         'overview': tutor.overview,
+        'gui_overview': tutor.gui_overview,
+        'draft_get': tutor.draft_get,
+        'draft_save': tutor.draft_save,
+        'draft_clear': tutor.draft_clear,
         'language_settings': tutor.language_settings,
         'set_profile': tutor.set_profile,
         'method_cards': tutor.method_cards,

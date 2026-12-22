@@ -1,6 +1,6 @@
 # dsh-tutorloop
 
-**0.5.4 (2026-12-14)** Corrects the DSH compatibility declaration. Tested on `0.3.0-rc.1` and `0.3.0-rc.2`. Later RCs in this line and the final `0.3.0` release pass the version check. Previously supported hosts remain supported. The host can now detect unsupported versions before loading the plugin. Learning records, activation state and the 100 MiB import limit are unchanged.
+**0.6.0 (2026-12-23)** Today brings unfinished exercises, pending submissions and due reviews together. Resume a saved draft in its original exercise. Verified with DSH `0.3.0-rc.4`.
 
 [![npm version](https://img.shields.io/npm/v/dsh-tutorloop.svg)](https://www.npmjs.com/package/dsh-tutorloop)
 [![npm downloads](https://img.shields.io/npm/dm/dsh-tutorloop.svg)](https://www.npmjs.com/package/dsh-tutorloop)
@@ -34,6 +34,14 @@ The first command targets the web profile. For desktop, install the same npm pac
 - Version, GitHub and release-note links stay at the top. A dismissible announcement appears when opening a new version; its dismissal is saved in the current browser or desktop window's local storage.
 - The native Plugins page shows a dedicated icon, bilingual metadata and an **Open learning panel** button. Goals, materials and language remain workspace-scoped.
 - Update notices use DSH's version and compatibility checks and only advertise stable releases. Incompatible releases prompt you to check the host version. Installation and confirmation remain in the native manager; nothing updates automatically. Offline, source-installed or unconfirmed states are shown as unknown.
+
+## Today and local drafts
+
+![Today with a saved draft and a pending answer](./picture/today-0.6.0-en.png)
+
+Open **Today** to resume the original exercise, continue an active quiz check the five most recent feedback entries or choose a due review. Completed counts distinct exercises submitted today that have received feedback, using the local calendar. Pending work does not count as a zero.
+
+For individual exercises, typing pauses of 800 ms trigger a save to the workspace database. Wait for the saved status before closing. Drafts stay out of the agent overview. On a conflict, copy your answer before reopening. Successful submission clears the draft in the same transaction. Discarding requires confirmation.
 
 ## First session
 

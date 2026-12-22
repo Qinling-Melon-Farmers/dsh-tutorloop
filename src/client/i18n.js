@@ -6,6 +6,14 @@ export function detectLanguage(doc = globalThis.document) {
 }
 
 const english = {
+  '今日学习': 'Today', '今日完成': 'Completed today', '每日目标（分钟）': 'Daily goal (minutes)',
+  '最近学习：': 'Last activity: ', '继续整卷': 'Continue paper', '有草稿': 'Draft',
+  '未完成': 'Unfinished', '继续练习': 'Continue practice', '查看待批改': 'View pending answer',
+  '未来复习': 'Upcoming reviews', '新练习': 'New practice', '设置学习目标': 'Set learning goal',
+  '今天暂无待办。选择新练习，或设置学习目标开始吧。': 'Nothing needs attention today. Start a new practice or set a learning goal.',
+  '放弃草稿': 'Discard draft', '查看反馈': 'View feedback', '最近反馈': 'Recent feedback',
+  '草稿已在其他窗口更改，请复制答案后重新打开练习。': 'The draft changed in another window. Copy your answer and reopen the exercise.',
+
   '支持 PDF、DOCX、TXT、Markdown、HTML，单文件最多 100 MiB。PDF 最多 500 页，提取文本最多 200 万字符。扫描件、图形与复杂表格需要回看原件，机构解析不是官方答案。': 'PDF, DOCX, TXT, Markdown and HTML: up to 100 MiB per file, 500 PDF pages and 2 million extracted characters. Check scans, figures and complex tables against the original; third-party explanations are not official answers.',
   '定性反馈：本题尚无确认的分项量表，不计数值成绩。': 'Qualitative feedback: no confirmed rubric yet, so no numerical score is assigned.',
   '定性反馈': 'Qualitative feedback', '材料依据：': 'Source evidence: ',
