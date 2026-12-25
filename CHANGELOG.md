@@ -5,6 +5,18 @@
 This file records user-facing changes checked against git tags and history, with npm publication status checked against the [public registry](https://registry.npmjs.org/dsh-tutorloop). Dates use Asia/Shanghai (UTC+8). See [Releases](https://github.com/Qinling-Melon-Farmers/dsh-tutorloop/releases) for the full history.
 
 
+## [0.6.1] - 2026-12-25
+
+### 中文
+
+- 新增 DSH `0.4.0-alpha.1` 支持，保留原有宿主版本兼容性。学习记录与本地草稿继续沿用。
+- α1 需要 Node.js `^24.22.3 || >=26.13.1`。后续预览版需另行验证。已验证官方 AgentLoop 工具调用、Python 导入和会话持久化回读。
+
+### English
+
+- Adds support for DSH `0.4.0-alpha.1` and retains previously supported hosts. Existing learning records and local drafts carry over.
+- Alpha.1 requires Node.js `^24.22.3 || >=26.13.1`. Later previews require separate verification. Verified official AgentLoop tool calls, Python imports and persisted session readback.
+
 ## [0.6.0] - 2026-12-23
 
 ### 中文

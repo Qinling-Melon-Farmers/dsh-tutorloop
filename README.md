@@ -1,6 +1,6 @@
 # dsh-tutorloop
 
-**0.6.0（2026-12-23）** 「今日学习」集中展示未完成练习、待批改任务和到期复习。回到原题即可继续本地草稿。已验证 DSH `0.3.0-rc.4`。
+**0.6.1（2026-12-25）** 新增 DSH `0.4.0-alpha.1` 支持，保留原有宿主版本兼容性。学习记录与本地草稿继续沿用。
 
 [![npm version](https://img.shields.io/npm/v/dsh-tutorloop.svg)](https://www.npmjs.com/package/dsh-tutorloop)
 [![npm downloads](https://img.shields.io/npm/dm/dsh-tutorloop.svg)](https://www.npmjs.com/package/dsh-tutorloop)
@@ -16,7 +16,7 @@
 
 ## 安装
 
-支持 DSH `0.2.1-rc.2` 、`0.2.2-rc.1～rc.5`、`0.2.3-alpha.3` 、`0.3.0-alpha.1` 与 `>=0.3.0-rc.1 <0.3.1-0`。后三者需 Node `^24.22.3 || >=26.13.1`；请满足所用宿主的 Node 要求。插件需要 Python `3.11+`。通过正式 npm 包安装，当前版本见页首 npm 徽章。
+支持 DSH `0.2.1-rc.2` 、`0.2.2-rc.1～rc.5`、`0.2.3-alpha.3` 、`0.3.0-alpha.1` 与 `>=0.3.0-rc.1 <0.3.1-0`、`0.4.0-alpha.1`。后四者需 Node `^24.22.3 || >=26.13.1`；请满足所用宿主的 Node 要求。插件需要 Python `3.11+`。通过正式 npm 包安装，当前版本见页首 npm 徽章。
 
 ```bash
 dsh plugin --profile web add dsh-tutorloop

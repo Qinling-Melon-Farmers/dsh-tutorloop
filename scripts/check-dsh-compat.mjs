@@ -27,13 +27,13 @@ const version = JSON.parse(await readFile(sdk.resolve('@deepseek-ai/dsh-llm/pack
 assert.equal(version, JSON.parse(await readFile(sdk.resolve('@deepseek-ai/dsh/package.json'), 'utf8')).version, 'host and SDK versions must match')
 const manifest = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'))
 assert.equal(manifest.engines.dsh, manifest.dsh.engines.dsh)
-if (version.startsWith('0.3.0-rc.')) {
+if (version === '0.4.0-alpha.1' || version.startsWith('0.3.0-rc.')) {
   const { evaluatePluginCompatibility: check } = await load('@deepseek-ai/dsh-app-boot')
 
-  for (const v of [version, '0.3.0-rc.1', '0.3.0-rc.2', '0.3.0-rc.4', '0.3.0-rc.99', '0.3.0']) {
+  for (const v of [version, '0.3.0-rc.1', '0.3.0-rc.2', '0.3.0-rc.4', '0.4.0-alpha.1', '0.3.0-rc.99', '0.3.0']) {
     assert.equal(check(manifest, {}, v), undefined, v)
   }
-  for (const v of ['0.1.7-rc.2', '0.3.1-alpha.1', '0.3.1']) {
+  for (const v of ['0.1.7-rc.2', '0.3.1-alpha.1', '0.3.1', '0.4.0-alpha.2', '0.4.0']) {
     assert.equal(check(manifest, {}, v)?.requirements['engines.dsh'], manifest.engines.dsh, v)
   }
 }

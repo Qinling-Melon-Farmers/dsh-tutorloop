@@ -58,7 +58,7 @@ export function ReleaseNotice({ language = 'zh' }) {
       try { window.localStorage.setItem(noticeKey, 'seen') } catch { /* Storage may be disabled; dismissal still works for this page. */ }
       window.dispatchEvent(new window.Event(noticeKey)); setVisible(false)
     }}>{zh ? '知道了' : 'Dismiss'}</button></div>
-    <p>{zh ? '打开「今日学习」，继续上次的练习，查看待批改任务和到期复习。停止输入 800 毫秒后，答案会自动保存到本地学习库。提交成功后清除草稿。遇到多窗口冲突时，请先复制答案，再重新打开练习。' : 'Open Today to resume an exercise, check submissions awaiting feedback and review due items. Answers save locally after 800 ms of inactivity. Successful submission clears the draft. If another window changes it, copy your answer before reopening the exercise.'}</p>
+    <p>{zh ? '新增 DSH 0.4.0-alpha.1 支持，保留原有宿主版本兼容性。学习记录与本地草稿继续沿用。打开「今日学习」，继续上次的练习，查看待批改任务和到期复习。停止输入 800 毫秒后，答案会自动保存到本地学习库。提交成功后清除草稿。遇到多窗口冲突时，请先复制答案，再重新打开练习。' : 'Adds support for DSH 0.4.0-alpha.1 and retains previously supported hosts. Existing learning records and local drafts carry over. Open Today to resume an exercise, check submissions awaiting feedback and review due items. Answers save locally after 800 ms of inactivity. Successful submission clears the draft. If another window changes it, copy your answer before reopening the exercise.'}</p>
     <a href={`${REPOSITORY}/releases/tag/v${version}`} target="_blank" rel="noreferrer">{zh ? '阅读完整更新日志' : 'Read the full release notes'}</a>
   </aside>
 }
