@@ -5,6 +5,18 @@
 This file records user-facing changes checked against git tags and history, with npm publication status checked against the [public registry](https://registry.npmjs.org/dsh-tutorloop). Dates use Asia/Shanghai (UTC+8). See [Releases](https://github.com/Qinling-Melon-Farmers/dsh-tutorloop/releases) for the full history.
 
 
+## [0.6.2] - 2026-12-27
+
+### 中文
+
+- 新增 DSH `0.4.0-rc.1` 支持，保留此前的兼容范围。新增声明覆盖同一 0.4.0 发行线的后续 RC 和正式版，目前实测到 RC.1。
+- 更新官方 SDK 测试，兼容新的 Agent 创建接口。
+
+### English
+
+- Added DSH `0.4.0-rc.1` support while retaining previous hosts. The range admits later 0.4.0 RCs and the final 0.4.0 release. Only RC.1 has been tested in this range.
+- Updated SDK tests to exercise the new Agent creation API.
+
 ## [0.6.1] - 2026-12-25
 
 ### 中文

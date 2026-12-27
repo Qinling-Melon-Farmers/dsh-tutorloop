@@ -27,13 +27,13 @@ const version = JSON.parse(await readFile(sdk.resolve('@deepseek-ai/dsh-llm/pack
 assert.equal(version, JSON.parse(await readFile(sdk.resolve('@deepseek-ai/dsh/package.json'), 'utf8')).version, 'host and SDK versions must match')
 const manifest = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'))
 assert.equal(manifest.engines.dsh, manifest.dsh.engines.dsh)
-if (version === '0.4.0-alpha.1' || version.startsWith('0.3.0-rc.')) {
+if (version.startsWith('0.4.0-') || version.startsWith('0.3.0-rc.')) {
   const { evaluatePluginCompatibility: check } = await load('@deepseek-ai/dsh-app-boot')
 
-  for (const v of [version, '0.3.0-rc.1', '0.3.0-rc.2', '0.3.0-rc.4', '0.4.0-alpha.1', '0.3.0-rc.99', '0.3.0']) {
+  for (const v of [version, '0.3.0-rc.1', '0.3.0-rc.2', '0.3.0-rc.4', '0.4.0-alpha.1', '0.4.0-rc.1', '0.4.0-rc.2', '0.4.0', '0.3.0-rc.99', '0.3.0']) {
     assert.equal(check(manifest, {}, v), undefined, v)
   }
-  for (const v of ['0.1.7-rc.2', '0.3.1-alpha.1', '0.3.1', '0.4.0-alpha.2', '0.4.0']) {
+  for (const v of ['0.1.7-rc.2', '0.3.1-alpha.1', '0.3.1', '0.4.0-alpha.2', '0.4.0-alpha.3', '0.4.1-alpha.1', '0.4.1']) {
     assert.equal(check(manifest, {}, v)?.requirements['engines.dsh'], manifest.engines.dsh, v)
   }
 }
@@ -73,7 +73,12 @@ try {
     trustStore: join(workspace, 'trust.json'),
     pythonPath: process.env.TUTORLOOP_TEST_PYTHON || 'python',
   })
-  const agent = await root.agentLoop.create(SessionId('tutor-compat'), { provider: 'fixture', model: 'fixture' }, { cwd: workspace })
+  const sessionId = SessionId('tutor-compat')
+  const agentOptions = { provider: 'fixture', model: 'fixture' }
+  const meta = { cwd: workspace }
+  const agent = typeof root.agentLoop.create === 'function'
+    ? await root.agentLoop.create(sessionId, agentOptions, meta)
+    : (await root.agents.create({ sessionId, agentOptions, meta })).agent
   agent.followup(createUserMessage({ source: { kind: 'user' }, content: [{ type: 'text', text: 'Import the synthetic source.' }] }))
   await agent.whenIdle()
   const events = typeof agent.session.readEvents === 'function'
